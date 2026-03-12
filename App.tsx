@@ -6,11 +6,12 @@ import { IdeaMatrix } from './components/IdeaMatrix';
 import { IdeaList } from './components/IdeaList';
 import { HypothesisBoard } from './components/HypothesisBoard';
 import { ConfidenceBoard } from './components/ConfidenceBoard';
-import { Download, Upload, RefreshCw, Plus, LayoutGrid, FlaskConical, TrendingUp } from 'lucide-react';
+import { Download, Upload, RefreshCw, Plus, LayoutGrid, FlaskConical, TrendingUp, QrCode, X } from 'lucide-react';
 
 const App: React.FC = () => {
   // --- Navigation State ---
   const [activeTab, setActiveTab] = useState<'matrix' | 'hypothesis' | 'confidence'>('matrix');
+  const [showQR, setShowQR] = useState(false);
   
   // --- Matrix State ---
   const [items, setItems] = useState<Idea[]>([]);
@@ -220,11 +221,27 @@ const App: React.FC = () => {
         <div className="max-w-4xl mx-auto px-4">
           <div className="flex items-center justify-between py-3">
             <h1 className="text-lg font-bold text-slate-700 hidden sm:block">バンディット×ベイズ戦略</h1>
+            <button
+              onClick={() => setShowQR(true)}
+              title="QRコードでスマホから開く"
+              className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition-colors hidden sm:block"
+            >
+              <QrCode size={18} />
+            </button>
             
-            {/* Mobile Title or Spacer */}
-            <span className="sm:hidden font-bold text-slate-700 text-sm">
-              {activeTab === 'matrix' ? '戦略マップ' : activeTab === 'hypothesis' ? '仮説検証ボード' : '自信度分析'}
-            </span>
+            {/* Mobile Title */}
+            <div className="sm:hidden flex items-center gap-2">
+              <span className="font-bold text-slate-700 text-sm">
+                {activeTab === 'matrix' ? '戦略マップ' : activeTab === 'hypothesis' ? '仮説検証ボード' : '自信度分析'}
+              </span>
+              <button
+                onClick={() => setShowQR(true)}
+                title="QRコード"
+                className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-full transition-colors"
+              >
+                <QrCode size={16} />
+              </button>
+            </div>
             
             {/* Matrix Controls (Only show on Matrix Tab) */}
             {activeTab === 'matrix' ? (
@@ -427,6 +444,35 @@ const App: React.FC = () => {
         )}
 
       </main>
+
+      {/* QR Code Modal */}
+      {showQR && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+          onClick={() => setShowQR(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl p-6 mx-4 max-w-xs w-full text-center"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-bold text-slate-800 text-base">スマホで開く</h2>
+              <button onClick={() => setShowQR(false)} className="p-1 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100">
+                <X size={18} />
+              </button>
+            </div>
+            <img
+              src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(window.location.href)}`}
+              alt="QR Code"
+              className="mx-auto rounded-xl border border-slate-100"
+              width={220}
+              height={220}
+            />
+            <p className="mt-3 text-xs text-slate-500 break-all">{window.location.href}</p>
+            <p className="mt-2 text-xs text-slate-400">カメラでスキャンしてアクセス</p>
+          </div>
+        </div>
+      )}
 
       {/* Floating Action Button for Mobile (Matrix Only) */}
       {activeTab === 'matrix' && (
